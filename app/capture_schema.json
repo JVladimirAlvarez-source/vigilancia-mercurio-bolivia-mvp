@@ -1,6 +1,6 @@
 {
-  "capture_contract_version": "0.1.0",
-  "status": "candidate_not_runtime_validated",
+  "capture_contract_version": "0.2.0",
+  "status": "structural_contract_validated_integration_pending",
   "backend_commit": "56408ec57c98006cfc37df4e3fa3d5ce10867927",
   "backend_contract_version": 2,
   "canonical_sources": [
@@ -185,7 +185,11 @@
         "Hospitalización",
         "Otro"
       ],
-      "encoding_status": "verify exact category spelling before export"
+      "verified_cohort_display_values": {
+        "Consulta externa": "Consulta Externa",
+        "Otro": "Otro"
+      },
+      "encoding_status": "cohort codes only; official catalog pending"
     },
     {
       "field_id": "edad",
@@ -1883,9 +1887,9 @@
       "capture_type": "text",
       "nullable": true,
       "required_to_finalize": false,
-      "privacy": "health_sensitive",
+      "privacy": "restricted_identifier_or_free_text",
       "nlp_mode": "disabled",
-      "storage": "case",
+      "storage": "private",
       "model_roles": {
         "M1": "excluded",
         "M2": "excluded",
@@ -2155,10 +2159,7 @@
     "updated_at",
     "field_status",
     "field_provenance",
-    "duration_original_value",
-    "duration_original_unit",
-    "age_original_value",
-    "age_original_unit",
+    "field_representations",
     "other_exposure_text"
   ],
   "new_territory_fields": [
@@ -2166,7 +2167,8 @@
     "geo_longitude",
     "geo_source",
     "geo_accuracy_m",
-    "geo_scope"
+    "geo_scope",
+    "community_id"
   ],
   "forbidden_m1": [
     "row_id",

@@ -8,7 +8,7 @@ Aplicar MVP_SPEC, DATA_CONTRACT, capture_schema.json, NLP_SPEC, TERRITORIAL_SPEC
 | Puerta | Requisito | Evidencia | Si falla |
 |---|---|---|---|
 | G0 baseline | Python 3.12, dependencias, hashes y pruebas previas | commit, pip freeze, salida pytest y carga | preservar diagnóstico; no ocultar fallos ni alterar hashes |
-| G1 contrato | 82 campos originales, 11 EXT_, 30 clínicos, 20 adicionales y 63 entradas prelab; roles y faltantes | test_capture | bloquear integración de campo discrepante |
+| G1 contrato | C01–C07 con aceptación estructural de T01-R y aceptación funcional en T03/T06 | tests/test_contract.py, tests/test_capture.py, AppTest y pruebas de integración | bloquear integración de campo discrepante |
 | G2 captura | SQLite, versionado, revisión NLP y exportación | test_storage, test_nlp, test_capture | P0 no liberable |
 | G3 inferencia | M1/M3A/M3B intactos, separación temporal | regresión y pruebas de integración | captura autónoma; RF04 no completado |
 | G4 módulos P1 | voz, territorio, rutas | resultados reales y limitaciones | declarar no completado sin bloquear P0 |
@@ -22,13 +22,13 @@ Los nombres de archivos nuevos son propuestas; conservar las pruebas originales.
 | B01 RF04 | load_artifacts real y contrato 2; rechaza copia de artefacto alterada | tests/test_app.py existente |
 | B02 RF04 | comparar hashes de src/*.py, config/*.json y artefactos; no aceptar cambios | tests/test_inference.py / test_release.py nuevo |
 | B03 RF04 | cohorte keyed regenerada en directorio limpio; verificar manifiesto y particiones 1050/225/225, row_id único y unión 1:1; no asignar por posición | test_release.py |
-| C01 RF01 | igualdad ordenada con raw_columns, unicidad, 11 EXT_, 30 clínicos; 20 adicionales según contrato; 56 directos + 7 indicadores = 63 | test_capture.py |
-| C02 RF01 | cada campo representado o derivado documentado; no widgets duplicados gingivitis/temblor | test_capture.py / AppTest |
-| C03 RF01 | 0,1,null y 7 estados semánticos coherentes; no aplica preservado para derive; ningún valor inicial No | test_capture.py |
-| C04 RF01 | vía/tipo parcial: indicador omitido sigue faltante aun si otra vía positiva; No especificado no sustituye null; conservar Otra | test_capture.py |
-| C05 RF01 | fecha mensual sin día inventado; edad lactante y duración sin conversión no aprobada; rango fuera de modelo conserva original y advierte | test_capture.py |
-| C06 RF01 | frecuencia piscívora > total, fecha inválida, unidad incorrecta; no finalizar inválido; guardar borrador | test_capture.py |
-| C07 RF01 | CI/teléfono texto conserva ceros iniciales; no exigirlos al finalizar; fecha notificación requerida por regla operativa | test_capture.py |
+| C01 RF01 | igualdad ordenada, 82 originales, 11 EXT_, 30 síntomas, 20 operativos, 63 prelab y 34 NLP | test_contract.py |
+| C02 RF01 | los 30 síntomas incluyen polineuropatía periférica. El editor generado desde el registro representa cada campo una vez o documenta su derivación | test_contract.py / T03 AppTest |
+| C03 RF01 | 0/1/null y siete estados, literal no aplica para derive, grupos originales reservados a captura e indicadores parciales sin respaldo a cero. Ningún widget inicia en No | test_contract.py / T03 |
+| C04 RF01 | 0/1/null de dieta crónica llega a recommend_biomarker como False/True/None. Entradas fuera de tipo se rechazan | test_contract.py / T06 |
+| C05 RF01 | edad en meses o días sin redondeo, rango en unidad canónica, fecha mensual preservada, frecuencia o duración no comparable excluida con razón | test_contract.py / T03 |
+| C06 RF01 | panel explícito, duplicados y unidades incompatibles rechazados, cero/null, cordón explícito. Frecuencia piscívora superior al total y fecha inválida impiden finalizar. Borrador recuperable | test_contract.py / T02–T03/T06 |
+| C07 RF01 | cinco vocabularios y valores desconocidos; CI/teléfono con ceros; fecha de notificación operativa. Cargo y otros privados fuera de inferencia y de exportación | test_contract.py / T03/T06 |
 | D01 RF02 | crear, cerrar conexión y proceso, reabrir; igualdad de payload, estados, identidad y versión | test_storage.py + M01 |
 | D02 RF02 | editar crea nueva versión; snapshot anterior no cambia; no duplicar caso en rerun | test_storage.py |
 | D03 RF02 | rollback de identidad, versión, PII y auditoría ante fallo inyectado | test_storage.py |

@@ -1,6 +1,6 @@
 # MVP — Especificación maestra de ingeniería
 
-Estado: candidato para implementación; no validado en ejecución. Base: commit `56408ec57c98006cfc37df4e3fa3d5ce10867927`, contrato backend v2. Guía Técnica 537 (2024), pp. 17, 20–39, especialmente 32, 34, 36–38, según definiciones previamente acordadas. La trazabilidad ítem por ítem queda pendiente de cotejo con la ficha original.
+Estado de producto: candidato para implementación. T01-R fija el contrato lógico v0.2.0 en DATA_CONTRACT y registra sus límites en CONTRACT_DECISIONS. Base: commit `56408ec57c98006cfc37df4e3fa3d5ce10867927`, contrato backend v2. Guía Técnica 537 (2024), pp. 17, 20–39, especialmente 32, 34, 36–38, según definiciones previamente acordadas. La trazabilidad ítem por ítem queda pendiente de cotejo con la ficha original.
 
 ## Objetivo y alcance
 Capturar fichas de vigilancia de mercurio sin Internet en una computadora local; asistir la captura con texto y voz; persistir registros; reutilizar inferencia normativa, M1, M3A y M3B; proporcionar planificación territorial demostrativa. No es un dispositivo clínico validado. Solo datos ficticios en hackatón. No publicar datos, abrir puertos públicos ni desplegar remotamente sin aprobación.

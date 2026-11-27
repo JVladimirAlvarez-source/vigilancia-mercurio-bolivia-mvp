@@ -1,11 +1,11 @@
 # Acta de liberación — plantilla (sin ejecución)
 
-Fecha: pendiente. Commit base/final: pendiente. SO/arquitectura/Python: pendiente. Huella manifiesto: pendiente. Responsable: pendiente. Todos los estados iniciales NOT_RUN. Usar PASS/FAIL/SKIP/NOT_RUN con evidencia y motivo. No marcar PASS sin ejecución real.
+Fecha: pendiente. Commit base/final: pendiente. SO/arquitectura/Python: pendiente. Huella manifiesto: pendiente. Responsable: pendiente. Todos los estados iniciales NOT_RUN. Usar PASS/FAIL/SKIP/NOT_RUN/DEFERRED con evidencia y motivo. No marcar PASS sin ejecución real.
 
 | Gate | Evidencia exigida | Estado | Ruta/observación |
 |---|---|---|---|
 | G0 | carga real, hashes, baseline y cohorte keyed verificada | NOT_RUN | — |
-| G1 | cobertura y tipos, 82/11/30/63, 34 NLP; faltantes | NOT_RUN | — |
+| G1 | contrato estructural C01–C07 y verificación funcional en T03/T06 | NOT_RUN para liberación | T01-R aporta evidencia estructural. La cobertura del editor y la exportación requieren ejecución posterior. |
 | G2 | captura manual, NLP, SQLite, recuperación, exportación segura | NOT_RUN | — |
 | G3 | M1/SHAP/M3A/M3B reales, paridad y no fuga | NOT_RUN | — |
 | G4 voz | Vosk real offline, transcripción editable, fallback | NOT_RUN | — |
