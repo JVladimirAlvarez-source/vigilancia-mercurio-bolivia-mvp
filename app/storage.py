@@ -680,6 +680,18 @@ class Storage:
             _audit(connection, case_id, case_version, "prediction_saved", now)
         return prediction_id
 
+    def list_predictions(self, case_id: str, case_version: int) -> list[dict]:
+        """Lista metadatos de evaluaciones persistidas, sin instantáneas ni resultados."""
+        case_id = _uuid(case_id)
+        with self._transaction() as connection:
+            _case_version(connection, case_id, case_version)
+            rows = connection.execute("""
+                SELECT prediction_id, case_id, case_version, panel_id, input_sha256, manifest_sha256, created_at
+                FROM predictions WHERE case_id = ? AND case_version = ?
+                ORDER BY created_at DESC, prediction_id
+            """, (case_id, case_version))
+            return [dict(row) for row in rows]
+
     def get_prediction(self, prediction_id: str) -> dict:
         with self._transaction() as connection:
             row = connection.execute("SELECT * FROM predictions WHERE prediction_id = ?",

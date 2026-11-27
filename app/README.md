@@ -46,3 +46,27 @@ python -m streamlit run app/app.py --server.address 127.0.0.1 --server.port 8501
 - **Análisis clínico** mantiene las tres pestañas existentes y verifica los artefactos al abrirse. **Usar vocabularios verificados** es opcional para captura y presenta un error si la verificación falla. Las entradas originales siguen disponibles.
 
 Para una comprobación física, desconecte la red del equipo y mantenga localhost. Abra la ficha, guarde un caso ficticio, cierre el proceso, reinicie y recupere el registro. Compruebe también navegación por teclado y el panel de laboratorio. Registre por separado esa comprobación y los resultados de AppTest.
+
+## T06 · Evaluación y exportación de casos locales
+
+Abra un caso guardado y elija **Evaluación de la ficha guardada y exportación**. Seleccione una versión explícita. Para una evaluación con dosajes, seleccione un panel guardado de esa misma versión. Pulse **Evaluar versión guardada** para comprobar los artefactos, validar la entrada y ejecutar la inferencia congelada. Puede consultar evaluaciones previas sin volver a cargar modelos. Los resultados locales y las pestañas de demostración usan fuentes distintas.
+
+La instantánea prelaboratorial solo incluye la lista positiva y el contexto aprobado. La fecha de corte UTC acredita la disponibilidad en el registro. La falta de un panel en la instantánea no acredita que el triaje ocurriera antes de la toma de muestras. Una evaluación posterior con un panel crea otra fila inmutable y conserva la anterior. La API graba SHA-256 de la entrada y del manifiesto y rechaza versiones, hechos con marca de procedencia o paneles posteriores al corte. Una selección de otro caso o versión requiere una nueva evaluación de la ficha pertinente. La concentración medida en pescado requiere fuente y fecha documentadas.
+
+El historial necesitó una ampliación compatible de Storage. `list_predictions(case_id, case_version)` consulta solo metadatos mediante SQL parametrizado dentro de Storage. `get_prediction()` recupera la fila seleccionada. El esquema y las operaciones previas de Storage conservan su interfaz.
+
+La clasificación usa el motor normativo congelado. El aviso para un caso probable recuerda la notificación inmediata de la Guía 537, p. 38. Los cinco M1 estiman desenlaces experimentales. El corte de cabello de 5 µg/g usa ≥ según el generador. La alerta urinaria Guía 537 de M1 usa ≥50 µg/g Cr como proxy. La clasificación normativa exige los dos dosajes validados que establece el backend, con orina >50 µg/g de muestra. M3A puede devolver perfil indeterminado y M3B requiere al menos una medición en una escala admisible.
+
+SHAP muestra las contribuciones del modelo independiente para la clase positiva, en log-odds, tras cotejar dimensiones, características, grupos, signo y aditividad contra su puntuación bruta. Se oculta la explicación si esa comprobación falla. La probabilidad experimental publicada puede ajustarse por las restricciones de orden del backend.
+
+### Columnas de exportación `t06-v1`
+
+| Exportación | Columnas y tipos |
+|---|---|
+| Ambas | `politica_exportacion`, `origen`, `tipo_exportacion`, `contrato_captura` como texto controlado y `version_ficha` como entero. |
+| Epidemiológica | `estado_registro` como código. `antecedente_exposicion_hg` y `consumo_pescado_rio` como entero 0/1 o nulo y sus columnas `_estado` como códigos de faltante. |
+| Experimental | `manifiesto_sha256` como texto. Para `cabello_epa`, `cabello_bolivia`, `cabello_5`, `orina_hbm2` y `orina_proxy_537`, columnas `_probabilidad_experimental` y `_umbral_decision` numéricas y `_alerta` booleana. `m3a_perfil`, `m3a_distancia`, `m3b_puntaje` numéricos y `m3b_elegible`, `m3b_revision` booleanas. Salidas no disponibles como nulo. |
+
+Los archivos consultan una versión local explícita. La exportación experimental comprueba también la pertenencia de la evaluación. JSON conserva tipos y nulos; CSV representa nulos como celdas vacías y neutraliza prefijos de fórmulas en celdas de texto. Se excluyen IDs, fechas, geografía, edad exacta, texto libre, dosajes individuales, evidencia NLP, targets y latentes. La selección reduce la capacidad de enlace, pero incluso los indicadores permitidos pueden identificar un registro por cruce y tamaño reducido del grupo. El flujo está limitado a datos ficticios y descarga local.
+
+La exportación territorial agregada queda diferida al contrato ejecutable territorial. T04 y la revisión humana de propuestas NLP siguen pendientes. Las descargas locales no forman parte de un flujo de notificación institucional.

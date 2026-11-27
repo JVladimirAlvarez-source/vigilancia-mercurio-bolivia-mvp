@@ -457,3 +457,4 @@ def render_capture(storage, vocabularies):
         st.error(f"Revise los datos de laboratorio ({error.code}). Se conservan los valores introducidos.")
     except StorageError as error:
         st.error(f"Operación de laboratorio sin confirmar ({error.code}).")
+    return editor
