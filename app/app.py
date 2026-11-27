@@ -22,6 +22,7 @@ from app.capture import render_capture
 from app.exporter import NOTICE as EXPORT_NOTICE, export_record
 from app.inference_adapter import EvaluationError, OUTCOMES, evaluate_case
 from app.storage import DEFAULT_DATABASE, Storage, StorageError
+from app.territorial_ui import TERRITORIAL_VIEW, render_territory
 
 from src.contracts import CLINICAL, ID, LAB, SCHEMA
 from src.derived_features import DOMAINS
@@ -541,7 +542,7 @@ def population_tab(cohort, audit, m3a, m3b):
 def main(data_dir=DATA, database=DEFAULT_DATABASE):
     st.set_page_config(page_title="Vigilancia de Mercurio · Bolivia", page_icon="🧪", layout="wide")
     st.html(HEADER)
-    view = st.sidebar.radio("Vista", (CAPTURE, CLINICAL_VIEW), key="workspace_view")
+    view = st.sidebar.radio("Vista", (CAPTURE, CLINICAL_VIEW, TERRITORIAL_VIEW), key="workspace_view")
     if view == CAPTURE:
         vocabularies = {}
         if st.sidebar.checkbox("Usar vocabularios verificados", key="capture_vocabularies"):
@@ -559,6 +560,9 @@ def main(data_dir=DATA, database=DEFAULT_DATABASE):
                     render_persisted(storage, editor)
                 except StorageError as exc:
                     st.error(f"No se pudo consultar SQLite ({exc.code}).")
+        return
+    if view == TERRITORIAL_VIEW:
+        render_territory(Storage(database))
         return
     clinical_view(data_dir)
 

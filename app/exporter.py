@@ -10,6 +10,7 @@ from string import hexdigits
 
 from app.capture_contract import MISSING_STATES
 from app.inference_adapter import OUTCOMES
+from app.storage import CAPTURE_VERSION
 
 POLICY = "t06-v1"
 SOURCE = "registro_local_ficticio"
@@ -108,4 +109,67 @@ def export_record(storage, case_id, version, *, format, prediction_id=None):
         writer.writeheader()
         writer.writerow({k: spreadsheet_cell(v) for k, v in row.items()})
         return ExportDocument(row, f"{stem}.csv", "text/csv", buffer.getvalue().encode("utf-8"))
+    raise ValueError("Formato de exportación desconocido.")
+
+
+TERRITORIAL_POLICY = "t07-v1"
+TERRITORIAL_MIN_GROUP = 5
+
+
+def export_territorial(report, *, format):
+    """Exporta una fila por alcance, con supresión primaria y complementaria."""
+    from datetime import date
+
+    origin = _enum(report["origin"], ("scenario", "local"))
+    scope = _enum(report["scope"], ("community", "facility"))
+    if origin is None or scope is None:
+        raise ValueError("Origen o alcance territorial inválido.")
+    cutoff_date = date.fromisoformat(report["cutoff_date"]).isoformat()
+    cluster, plan = report["clustering"], report["plan"]
+    communities = cluster["communities"]
+    total = cluster["georeferenced_demand"] + cluster["unlocated_demand"]
+    if (type(total) is not int or total < TERRITORIAL_MIN_GROUP):
+        raise ValueError("La exportación territorial exige al menos cinco notificaciones del alcance.")
+
+    def pair(first, second):
+        if any(type(value) is not int or value < 0 or 0 < value < TERRITORIAL_MIN_GROUP
+               for value in (first, second)):
+            return None, None
+        return first, second
+
+    georef, unlocated = pair(cluster["georeferenced_demand"], cluster["unlocated_demand"])
+    assigned, unassigned = pair(plan["assigned"], plan["unassigned"]) if georef is not None else (None, None)
+    # Los metadatos del plan se limitan a parámetros y totales. El kilometraje
+    # se oculta cuando la cobertura está suprimida para no revelar una subparte.
+    fleet = report["fleet"]
+    settings = report["service"]
+    version_min = min(row["version_min"] for row in communities)
+    version_max = max(row["version_max"] for row in communities)
+    row = {
+        "politica_exportacion": TERRITORIAL_POLICY, "unidad_agregacion": "alcance",
+        "origen": origin, "alcance": scope, "corte_utc": cutoff_date,
+        "contrato_captura": CAPTURE_VERSION, "version_minima": _number(version_min), "version_maxima": _number(version_max),
+        "procedencia_geografica": "escenario_ficticio" if origin == "scenario" else "captura_local_versionada",
+        "notificaciones": total, "consultas_estimadas": total, "estimacion": "una_consulta_por_notificacion",
+        "demanda_georreferenciada": georef, "demanda_no_georreferenciada": unlocated,
+        "demanda_asignada": assigned, "demanda_no_asignada": unassigned,
+        "distancia_geodesica_m": _number(plan["distance_m"]) if assigned is not None and plan["distance_kind"] == "haversine" else None,
+        "brigadas": len(fleet), "capacidad_total": sum(v["capacity_patients"] for v in fleet),
+        "eps_km": _number(cluster["eps_km"]), "min_samples": _number(cluster["min_samples"]),
+        "limite_solver_s": _number(settings["time_limit_seconds"]),
+        "servicio_min_por_consulta": _number(settings["service_minutes_per_patient"]),
+        "cobertura_obligatoria": _flag(settings.get("require_all", False)), "solver": "ortools_cp_sat",
+        "estado_solver": _enum(plan["solver_status"], ("OPTIMAL", "FEASIBLE", "INFEASIBLE", "UNKNOWN", "MODEL_INVALID")),
+        "supresion": "pares_con_subgrupo_de_1_a_4_y_sus_complementos",
+        "limitaciones": "datos_ficticios;distancia_geodesica;sin_evaluacion_del_riesgo_residual",
+    }
+    if format == "json":
+        content = json.dumps({"territorio": row}, ensure_ascii=False, allow_nan=False, indent=2).encode("utf-8")
+        return ExportDocument(row, "territorio.json", "application/json", content)
+    if format == "csv":
+        buffer = io.StringIO(newline="")
+        writer = csv.DictWriter(buffer, fieldnames=list(row))
+        writer.writeheader()
+        writer.writerow({key: spreadsheet_cell(value) for key, value in row.items()})
+        return ExportDocument(row, "territorio.csv", "text/csv", buffer.getvalue().encode("utf-8"))
     raise ValueError("Formato de exportación desconocido.")

@@ -1,6 +1,6 @@
 """Editor local de fichas y laboratorio sobre el contrato de captura v0.2.0."""
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime, UTC
 from uuid import uuid4
 
@@ -13,6 +13,7 @@ from app.capture_contract import (
 )
 from app.nlp_ui import prepare_controls, render_assistant
 from app.storage import EXTRA_PRIVATE_FIELDS, CaseDraft, StorageError, ValidationError, VersionConflict
+from app.territorial_ui import render_geography
 
 WARNING = (
     "Prototipo experimental. Utilizar exclusivamente datos ficticios. "
@@ -445,14 +446,21 @@ def render_capture(storage, vocabularies):
         if not st.session_state.get(f"capture-db-ready:{storage.path}"):
             storage.initialize_database()
             st.session_state[f"capture-db-ready:{storage.path}"] = True
-        if reviewing or saving or finalizing:
-            validation = validate_capture(values, statuses, finalizing=reviewing or finalizing,
+        copying = editor.version is not None and render_geography(
+            storage, editor.case_id, editor.version,
+            allow_copy=not editor.dirty and editor.record_status in {"draft", "validated"},
+        )
+        if copying:
+            draft = replace(draft, record_status=editor.record_status)
+        needs_complete_record = finalizing or (copying and editor.record_status == "validated")
+        if reviewing or saving or finalizing or copying:
+            validation = validate_capture(values, statuses, finalizing=reviewing or needs_complete_record,
                                           representations=representations)
             _show_validation(validation)
             if reviewing and not any(validation.values()):
                 st.success("Ficha apta para finalizar.")
-            if (saving or finalizing) and not validation["errors"] and (
-                    not finalizing or not validation["backend_errors"]):
+            if (saving or finalizing or copying) and not validation["errors"] and (
+                    not needs_complete_record or not validation["backend_errors"]):
                 result = storage.save_case(draft, editor.version)
                 st.session_state[SESSION] = Editor(
                     case_id=result["case_id"], version=result["version"], patient_id=editor.patient_id,

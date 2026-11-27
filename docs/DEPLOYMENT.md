@@ -109,3 +109,9 @@ T05_REQUIRE_ASSETS=1 python -m pytest -q
 ```
 
 Confirme que el corpus y el modelo están disponibles antes de evaluar T05. `T05_REQUIRE_ASSETS=1` convierte su ausencia en fallo de prueba. T05 comprobó Vosk real con conexiones Python bloqueadas, y la captura por WAV en Chrome con revisión, guardado y reapertura. La grabación con micrófono físico, la instalación desde el paquete y la desconexión física corresponden a la prueba de destino.
+
+## 11. Dependencias territoriales verificadas en T07
+
+OR-Tools 9.15.6755 se instaló con Protobuf 6.33.6, absl-py 2.5.1 e immutabledict 4.3.1 en un entorno aislado. El Protobuf 7.36.2 del entorno anterior quedó fuera del intervalo de OR-Tools. El entorno T07 conservó Python 3.12.14, NumPy 2.3.5, Pandas 2.2.3, SciPy 1.17.0, scikit-learn 1.9.1, spaCy 3.8.18, Vosk 0.3.45 y Streamlit 1.67.0. `pip check` y la regresión pasaron con estas versiones.
+
+Incluya en el paquete T08 las wheels compatibles de OR-Tools y Protobuf y `tests/fixtures/territorial/demo.json`, del que depende el escenario independiente. La vista territorial funciona por loopback sin servicios de mapas. T09 conserva las pruebas manuales de instalación, desconexión física, reinicio y revisión de conexiones del equipo destino.
