@@ -1,0 +1,8 @@
+# Limitaciones del prototipo
+
+- Modelos entrenados con datos sintéticos. Validación empírica **NOT ESTABLISHED**. Se conserva la discrepancia histórica del SHA-256 del generador. El informe congelado registra `noise_threshold_0_05_pass=false` y máximo absoluto de Pearson **0,0731029953**. La correspondencia normativa por ítem sigue pendiente.
+- Los cinco targets sintéticos y sus umbrales experimentales son distintos de los criterios normativos. SHAP explica el modelo independiente en log-odds y su salida puede diferir de la probabilidad experimental ajustada. M3A requiere cobertura suficiente. M3B requiere mediciones elegibles y un panel explícito.
+- NLP en 14 notas ficticias con cobertura de evaluación de 17 campos y F1 funcional **97,44 %**. La voz sintética obtuvo WER **53,85 %** (14 errores sobre 26 palabras). La voz puede perder negaciones, alterar cantidades y confundir términos clínicos. La confirmación previa y revisión individual son obligatorias. Estas pruebas no representan acentos bolivianos ni lenguas indígenas.
+- Los grupos DBSCAN describen cercanía de puntos ficticios. Las rutas son geodésicas, la demanda comunitaria es indivisible y el servicio, la velocidad y los coeficientes de insumos son supuestos demostrativos.
+- SQLite y los respaldos carecen de cifrado y control de acceso de aplicación. Existe riesgo residual de reidentificación en exportaciones agregadas. Use solo casos ficticios. La distribución no está habilitada para uso clínico, epidemiológico o institucional real.
+- Plataforma verificada Debian 13 x86_64 y CPython 3.12.14. Falta aceptación con desconexión física y micrófono del equipo destino.

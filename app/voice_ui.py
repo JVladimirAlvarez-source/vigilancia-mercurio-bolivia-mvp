@@ -35,10 +35,17 @@ def render_voice(editor, prefix):
     else:
         audio = st.file_uploader("Cargar audio WAV", type=["wav"], max_upload_size=5, key=f"{key}:wav")
 
+    if audio is not None:
+        state.pop("ready", None)
+        state.pop("confirmed_text", None)
+        editor.nlp_batch = None
+
     if error := state.get("error"):
         st.warning(_MESSAGES[error])
     if state.get("ready"):
-        message = "Revise y edite la transcripción antes de extraer propuestas."
+        st.warning("La voz puede omitir negaciones, alterar cantidades y confundir términos clínicos. "
+                   "Corrija la transcripción antes de confirmarla.")
+        message = "Revise la transcripción antes de extraer propuestas."
         if state["warnings"]:
             message += " El audio se convirtió localmente a PCM mono de 16 kHz."
         st.caption(message)
@@ -65,6 +72,15 @@ def render_voice(editor, prefix):
                     state["error"] = result["error_code"]
         st.rerun()
 
-    if state.get("ready"):
-        return st.text_area("Transcripción para revisar", key=f"{key}:text")
+    if not state.get("ready"):
+        return None
+    text = st.text_area("Transcripción para revisar", key=f"{key}:text")
+    if state.get("confirmed_text") != text:
+        state.pop("confirmed_text", None)
+        editor.nlp_batch = None
+    if st.button("Confirmar transcripción", disabled=not text.strip(), key=f"{key}:confirm"):
+        state["confirmed_text"] = text
+    if state.get("confirmed_text") == text:
+        st.caption("Transcripción confirmada para extracción.")
+        return text
     return None

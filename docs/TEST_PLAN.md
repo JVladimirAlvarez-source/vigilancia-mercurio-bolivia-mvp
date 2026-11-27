@@ -75,3 +75,8 @@ M01: desconectar Wi-Fi/Ethernet (mantener loopback), iniciar desde proceso nuevo
 NLP: TP/FP/FN y precision/recall/F1 micro y por campo sobre evaluación separada de desarrollo; sin soporte, no evaluable. Todos los casos críticos N01–N14 deben pasar; cero mutaciones prohibidas. Voz WER y errores clínicos/negaciones; sin umbral clínico inventado. M1 conservar métricas congeladas y paridad de inferencia; no recalibrar en test. Territorio cobertura, ruido, demanda asignada/no asignada, restricciones, distancia geodésica y tiempo cálculo. Medir latencia de arranque, guardado, NLP e inferencia en equipo de demo; reportar observaciones sin SLA no validado.
 
 Acta por prueba: ID, RF, commit, entorno, fixture, esperado, observado, estado PASS/FAIL/SKIP/NOT_RUN, evidencia, incidencia. Release completo solo si G0–G3 y G5 pasan y P1 completados; release parcial demo si P0 pasa y P1 explícitamente faltante; si P0 falla, solo prototipo parcial no aceptado. No certificar normativa ni clínica. Reservar 70 min de ventana propuesta para QA/empaquetado y 20 min reserva/demo; detener ampliaciones si peligra P0.
+
+
+## 7. Controles de distribución T08 y T09
+
+`tests/test_deployment.py` conserva la regresión previa y agrega controles de integridad y archivos ejecutables ajenos, puerto ocupado, reinicio tras conexiones cerradas y confirmación de voz invalidada por cambios de texto o audio. Los casos con mocks se usan para provocar errores. La instalación limpia, Vosk, modelos clínicos, SHAP y CP-SAT tienen ejecuciones con componentes reales. Para resultados, pendientes físicos y evidencia del recorrido consulte [RELEASE_REPORT.md](RELEASE_REPORT.md).

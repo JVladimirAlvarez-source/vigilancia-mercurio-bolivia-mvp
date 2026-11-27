@@ -1,5 +1,5 @@
 # DEPLOYMENT — Instalación y operación offline reproducible
-Versión 0.1.0 | Plan candidato, no despliegue realizado | Base contrato v2, commit 56408ec57c98006cfc37df4e3fa3d5ce10867927.
+Versión 0.2.0 | Distribución experimental local para Debian 13 x86_64 | Base contrato v2, commit 56408ec57c98006cfc37df4e3fa3d5ce10867927.
 
 ## 1. Topología y límites
 Computadora local de demostración, Python 3.12, Streamlit en 127.0.0.1, navegador en el mismo equipo, SQLite en data/local/vigilancia.db; spaCy blank('es'), Vosk español local, ML congelado, Plotly sin tiles externos, DBSCAN/OR-Tools. Instalación inicial puede requerir Internet; ejecución y reinstalación desde paquete preparado no deben requerirlo. No es PWA ni Android autónomo. Sin nube, túneles, red pública, push, sincronización ni datos reales. Repositorio auditado público; mantener todos los datos locales fuera de Git. Para otra plataforma construir paquete propio: wheels dependen de SO, arquitectura y Python.
@@ -115,3 +115,10 @@ Confirme que el corpus y el modelo están disponibles antes de evaluar T05. `T05
 OR-Tools 9.15.6755 se instaló con Protobuf 6.33.6, absl-py 2.5.1 e immutabledict 4.3.1 en un entorno aislado. El Protobuf 7.36.2 del entorno anterior quedó fuera del intervalo de OR-Tools. El entorno T07 conservó Python 3.12.14, NumPy 2.3.5, Pandas 2.2.3, SciPy 1.17.0, scikit-learn 1.9.1, spaCy 3.8.18, Vosk 0.3.45 y Streamlit 1.67.0. `pip check` y la regresión pasaron con estas versiones.
 
 Incluya en el paquete T08 las wheels compatibles de OR-Tools y Protobuf y `tests/fixtures/territorial/demo.json`, del que depende el escenario independiente. La vista territorial funciona por loopback sin servicios de mapas. T09 conserva las pruebas manuales de instalación, desconexión física, reinicio y revisión de conexiones del equipo destino.
+
+
+## 12. Distribución 0.2.0
+
+Use [INSTALL.md](../INSTALL.md) desde una extracción limpia y [QUICKSTART.md](../QUICKSTART.md) para el recorrido, el cierre y la recuperación. El entorno operativo, las bases y los respaldos se crean fuera del inventario de distribución. La instalación de referencia mantuvo los ocho pins científicos y comprobó un wheelhouse de 84 dependencias sin índice y con IPv4/IPv6 bloqueados mediante seccomp. El lanzador admite `--port`, `--venv` y `--database`, inicia en loopback y valida la respuesta de salud. Los recursos clínicos y Vosk se verifican antes del primer uso al ejecutar el instalador.
+
+El manifiesto de distribución cubre archivos y recursos. La huella del propio manifiesto se registra en `SHA256SUMS`. El checksum externo del TAR.GZ cubre la lista completa. La fase conectada de preparación y la prueba de instalación se registran en el [informe de liberación](RELEASE_REPORT.md).

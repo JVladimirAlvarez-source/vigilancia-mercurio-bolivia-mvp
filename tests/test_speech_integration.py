@@ -45,6 +45,7 @@ def test_real_voice_edit_review_save_and_recover(tmp_path, speech_assets, monkey
     assert at.session_state[SESSION].nlp_batch is None and not store.list_cases()
     edited = "MARCADOR VOZ FICTICIA 05Y. Niega tos. Presenta náuseas."
     named(at, "text_area", "Transcripción para revisar").set_value(edited)
+    click(at, "Confirmar transcripción")
     click(at, "Extraer propuestas")
     proposals = at.session_state[SESSION].nlp_batch[-1]
     assert [(p["field_id"], p["proposed_value"], p["source"]) for p in proposals] == [
@@ -112,6 +113,7 @@ def test_wav_discard_clears_transcript_and_pending_extraction(tmp_path, speech_a
     upload(at, (clips / "cantidad.wav").read_bytes())
     click(at, "Transcribir audio")
     assert "pescado de río" in named(at, "text_area", "Transcripción para revisar").value
+    click(at, "Confirmar transcripción")
     click(at, "Extraer propuestas")
     assert at.session_state[SESSION].nlp_batch
     click(at, "Descartar audio y transcripción")
