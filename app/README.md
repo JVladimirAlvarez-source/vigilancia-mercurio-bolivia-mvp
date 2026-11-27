@@ -87,3 +87,10 @@ T04_METRICS_PATH=data/local/qa/t04-nlp-metrics.json python -m pytest -q tests/te
 ```
 
 `spacy.blank("es")` no descarga modelos en ejecución. La instalación desde wheels locales y la prueba con desconexión física requieren la etapa T08. [Contrato de propuestas y alcance de reglas](../docs/NLP_SPEC.md)
+
+
+## Voz local (T05)
+
+En el asistente de **Captura y registros**, seleccione **Voz** y elija **Micrófono** o **Archivo WAV**. Pulse **Transcribir audio**, corrija la transcripción y pulse **Extraer propuestas**. Revise negaciones, cantidades, unidades y síntomas. Apruebe cada valor antes de aplicarlo y guarde la ficha explícitamente. Si la voz no está disponible, seleccione **Texto** o use los campos manuales. Solo se guardan los valores estructurados que se aprobaron, con procedencia `nlp_voice`.
+
+El límite es de 60 s y 5 MiB. Se admite WAV PCM de 16 bits, uno o dos canales y 8–48 kHz. El modelo se abre desde disco y la conversión se ejecuta en este equipo. [Modelo, entorno y pruebas de voz](../docs/DEPLOYMENT.md#10-voz-local-verificada-en-t05)

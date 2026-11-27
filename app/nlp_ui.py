@@ -6,6 +6,7 @@ import streamlit as st
 
 from app.capture_contract import CAPTURE_SCHEMA
 from app.nlp_engine import NLPError, extract_entities, review_proposals
+from app.voice_ui import render_voice
 from app.storage import ReferenceError, StorageError
 
 _ERRORS = {
@@ -125,22 +126,29 @@ def render_assistant(editor, storage, values, statuses, representations, field_l
         st.subheader("Asistente de texto")
         if notice := st.session_state.pop("nlp_notice", None):
             st.info(notice)
-        text = st.text_area("Texto para revisar", key=f"{prefix}:text",
-                            help="Use datos ficticios. El texto y la evidencia permanecen en la sesión.")
-        if st.button("Extraer propuestas", key=f"{prefix}:extract"):
+        mode = st.radio("Origen del texto", ("Texto", "Voz"), horizontal=True, key=f"{prefix}:source")
+        if mode == "Voz":
+            source = "nlp_voice"
+            text = render_voice(editor, prefix)
+        else:
+            source = "nlp_text"
+            editor.speech_session.clear()
+            text = st.text_area("Texto para revisar", key=f"{prefix}:text",
+                                help="Use datos ficticios. El texto y la evidencia permanecen en la sesión.")
+        if st.button("Extraer propuestas", key=f"{prefix}:extract", disabled=text is None):
             editor.nlp_batch = None
             try:
-                proposals = extract_entities(text, CAPTURE_SCHEMA, "nlp_text")
+                proposals = extract_entities(text, CAPTURE_SCHEMA, source)
             except NLPError as error:
                 st.warning(_ERRORS.get(str(error), "Asistente indisponible. Puede continuar con la captura manual."))
             else:
-                editor.nlp_batch = (prefix, uuid4().hex, text, [
+                editor.nlp_batch = (prefix, uuid4().hex, (source, text), [
                     item | {"case_id": editor.case_id, "case_version": editor.version} for item in proposals
                 ])
         if editor.nlp_batch is None:
             return
         context, batch, original, proposals = editor.nlp_batch
-        if context != prefix or original != text:
+        if context != prefix or original != (source, text):
             editor.nlp_batch = None
             st.info("Ejecute otra extracción para revisar el texto actual.")
             return

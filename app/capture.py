@@ -71,6 +71,7 @@ class Editor:
     controls: dict = field(default_factory=dict)
     defaults: dict = field(default_factory=dict)
 
+    speech_session: dict = field(default_factory=dict)
     nlp_batch: tuple | None = None
     nlp_pending: dict | None = None
     nlp_applied: dict = field(default_factory=dict)

@@ -1,0 +1,7 @@
+[
+  {"id": "negacion", "reference": "Niega tos. Presenta náuseas.", "condition": "síntesis limpia"},
+  {"id": "edad", "reference": "Paciente de ocho meses.", "condition": "síntesis limpia"},
+  {"id": "cantidad", "reference": "Consume pescado de río cuatro días por semana.", "condition": "síntesis limpia"},
+  {"id": "clinica", "reference": "Presenta polineuropatía periférica y temblor distal.", "condition": "síntesis limpia"},
+  {"id": "ruido", "reference": "Niega tos. Presenta náuseas.", "condition": "ruido blanco a 10 dB SNR", "snr_db": 10}
+]

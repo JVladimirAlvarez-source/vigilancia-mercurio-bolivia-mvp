@@ -85,3 +85,27 @@ Ejecutar G0–G5 y M01–M04 de TEST_PLAN. Desde proceso nuevo con red física d
 
 ## 9. Entrega y reversión
 Entregar paquete local verificable, instrucciones, lock y manifiesto de distribución independiente, acta de QA, lista de limitaciones y estado P0/P1. Conservar baseline y rama de cambios; rollback de código mediante checkout/copia aprobada, nunca git reset --hard ni borrado de datos. Si cambia esquema DB, respaldar y documentar migración y compatibilidad antes de actualizar. No publicar ni hacer push sin autorización. Despliegue privado remoto requeriría decisión separada y no satisface operación autónoma offline; uso real requiere seguridad, gobernanza y validación clínica adicionales.
+
+
+## 10. Voz local verificada en T05
+
+Python 3.12.14 en Linux x86_64 con Vosk 0.3.45, CFFI 2.1.1, pycparser 3.12, srt 3.5.3, Requests 2.34.2, tqdm 4.70.1 y websockets 17.4. spaCy 3.8.18 y Streamlit 1.67.0 se conservaron. Para preparar otro entorno use las restricciones del manifiesto y los complementos de `requirements-offline.txt`. Durante la preparación T05, pip construyó la wheel de `srt` desde el código fuente. T08 debe incluir esa wheel y verificar todas las dependencias en el equipo destino.
+
+El modelo `vosk-model-small-es-0.42` está publicado bajo Apache 2.0, según el catálogo de Alpha Cephei. El ZIP usado mide **39 817 833 bytes** y su SHA-256 es `09b239888f633ef2f0b4e09736e3d9936acfd810bc65d53fad45261762c6511f`. La URL oficial devolvió 403 en la preparación. Se usó el espejo GitHub y se cotejó el mismo SHA-256 contra el publicado por LocalStack. El inventario de los archivos extraídos queda en `data/local/qa/t05-integrity.log`. [Catálogo oficial](https://alphacephei.com/vosk/models) · [ZIP utilizado](https://raw.githubusercontent.com/kercre123/vosk-models/master/vosk-model-small-es-0.42.zip) · [Huella publicada por LocalStack](https://huggingface.co/localstack/vosk-models/blob/main/vosk-model-small-es-0.42.zip)
+
+La aplicación abre el directorio extraído `data/local_assets/vosk-es/vosk-model-small-es-0.42`. Para otra ubicación configure `VIGILANCIA_VOSK_MODEL_DIR` con la ruta del directorio ya verificado. T08 debe inventariar el modelo y conservar su licencia y atribución en el paquete.
+
+Para reproducir las pruebas acústicas, genere los WAV en el directorio ignorado de QA usando una biblioteca local eSpeak NG 1.52.0 y su directorio de datos. En T05 se usó la distribución `espeakng-loader==0.2.4` solo para preparar el corpus. Sus componentes quedan fuera del runtime de la aplicación.
+
+```bash
+python tests/fixtures/speech/generate.py \
+  --library /ruta/libespeak-ng.so.1.52.0 \
+  --data-parent /ruta/con/espeak-ng-data \
+  --output data/local/qa/t05-audio
+python -m pip check
+T05_REQUIRE_ASSETS=1 T05_METRICS_PATH=data/local/qa/t05-wer.json \
+  python -m pytest -q tests/test_speech.py tests/test_speech_integration.py
+T05_REQUIRE_ASSETS=1 python -m pytest -q
+```
+
+Confirme que el corpus y el modelo están disponibles antes de evaluar T05. `T05_REQUIRE_ASSETS=1` convierte su ausencia en fallo de prueba. T05 comprobó Vosk real con conexiones Python bloqueadas, y la captura por WAV en Chrome con revisión, guardado y reapertura. La grabación con micrófono físico, la instalación desde el paquete y la desconexión física corresponden a la prueba de destino.
