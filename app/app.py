@@ -1,6 +1,7 @@
 """Presentación Streamlit del contrato v2 del backend congelado."""
 import hashlib
 import json
+import os
 import sys
 from datetime import timedelta
 from pathlib import Path
@@ -10,8 +11,15 @@ import plotly.express as px
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
+if __name__ == "__main__":
+    # Streamlit antepone app/ al ejecutar el archivo. Sin ese directorio, app/
+    # se resuelve como paquete de la raíz en vez de volver a importar app.py.
+    sys.path[:] = [str(ROOT), *(item for item in sys.path if Path(item).resolve() not in (ROOT, ROOT / "app"))]
+elif str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+
+from app.capture import render_capture
+from app.storage import DEFAULT_DATABASE, Storage
 
 from src.contracts import CLINICAL, ID, LAB, SCHEMA
 from src.derived_features import DOMAINS
@@ -22,6 +30,8 @@ from src.normative_engine import RESULT, UNIT, assess_vulnerability, classify_ca
 MODELS = ROOT / "models"
 REPORTS = ROOT / "reports"
 DATA = ROOT / "data"
+CAPTURE = "Captura y registros"
+CLINICAL_VIEW = "Análisis clínico"
 MANUAL = "Nueva ficha epidemiológica manual"
 DEMO = "Caso de demostración del conjunto test"
 ACTIVE_LAB = "Ficha activa de triaje"
@@ -513,15 +523,30 @@ def population_tab(cohort, audit, m3a, m3b):
                                       columns=["Sin alerta", "Alerta"]))
 
 
-def main(data_dir=DATA):
+def main(data_dir=DATA, database=DEFAULT_DATABASE):
     st.set_page_config(page_title="Vigilancia de Mercurio · Bolivia", page_icon="🧪", layout="wide")
     st.html(HEADER)
+    view = st.sidebar.radio("Vista", (CAPTURE, CLINICAL_VIEW), key="workspace_view")
+    if view == CAPTURE:
+        vocabularies = {}
+        if st.sidebar.checkbox("Usar vocabularios verificados", key="capture_vocabularies"):
+            try:
+                artifacts, _, _ = load_engine()
+                vocabularies = artifacts["transformers"]["m1"]
+            except Exception as exc:
+                st.sidebar.error(f"Verificación SHA-256 o carga de vocabularios fallida. {exc}")
+        render_capture(Storage(database), vocabularies)
+        return
+    clinical_view(data_dir)
+
+
+def clinical_view(data_dir):
     try:
         artifacts, manifest, digest = load_engine()
     except Exception as exc:
         st.sidebar.error("Verificación SHA-256 fallida")
         st.error(f"No se pudo cargar el backend congelado. {exc}")
-        st.stop()
+        return
     with st.sidebar:
         st.success("Integridad SHA-256 verificada")
         st.caption("Huella de models/manifest.json")
@@ -552,4 +577,4 @@ def main(data_dir=DATA):
 
 
 if __name__ == "__main__":
-    main()
+    main(database=Path(os.environ.get("VIGILANCIA_DB", DEFAULT_DATABASE)))

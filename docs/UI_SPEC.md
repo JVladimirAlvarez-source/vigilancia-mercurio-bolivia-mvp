@@ -35,3 +35,9 @@ Interfaz española, contraste suficiente, etiquetas completas, teclado, foco vis
 
 ## 8. Criterios de aceptación UI (AppTest + prueba manual)
 U01 iniciar sin Internet y sin cohorte; captura disponible. U02 82 IDs únicos y todos representados, incluyendo derivados documentados y 20 operativos. U03 0/null/no aplica sobreviven a guardado/reinicio. U04 guardar borrador incompleto; finalizar con errores muestra campos. U05 cambiar caso limpia estado y no mezcla pacientes. U06 NLP negado se aplica solo tras aceptación y no cambia otros campos. U07 conflicto de versiones no pierde ediciones. U08 fallo de modelo no impide guardar. U09 M1/M3A funcionan con artefactos íntegros; M3B no puntúa sin laboratorio. U10 resultado urinario en unidad incompatible se rechaza; cero medido se conserva. U11 exportación sin PII. U12 territorio muestra aislados y faltantes. U13 no hay solicitudes externas durante operación desconectada. U14 regresión de tres pestañas y escenarios existentes preservada o cambios justificados. U15 fallo voz mantiene texto/manual. U16 aviso probable y limitación clínica visibles. No marcar aprobada una prueba no ejecutada.
+
+## Alcance implementado en T03
+
+El menú ofrece Captura y registros como vista inicial y Análisis clínico con las tres pestañas previas. Los recursos analíticos se verifican al abrir el análisis o al solicitar vocabularios verificados. El error queda en esa ruta y la edición persiste en la sesión.
+
+El editor renderiza el registro por secciones y mantiene los controles en un buffer por caso y contexto. La apertura de un caso es explícita y exige una decisión de descarte si hay cambios. El listado y el historial consultan la proyección general. La edición abre los datos privados del caso elegido. Las muestras, resultados, correcciones y paneles manuales se guardan mediante Storage sobre la versión visible. La integración de ese panel con inferencia y exportación pertenece a T06.
