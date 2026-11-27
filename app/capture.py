@@ -11,6 +11,7 @@ from app.capture_contract import (
     LabResult, LabSample, OriginalRepresentation, _LAB_MATRICES, _TIME_UNITS,
     _BURN_FREQUENCY, _DIET_FREQUENCIES, canonical_representation, project_prelab, validate_capture,
 )
+from app.nlp_ui import prepare_controls, render_assistant
 from app.storage import EXTRA_PRIVATE_FIELDS, CaseDraft, StorageError, ValidationError, VersionConflict
 
 WARNING = (
@@ -70,6 +71,10 @@ class Editor:
     controls: dict = field(default_factory=dict)
     defaults: dict = field(default_factory=dict)
 
+    nlp_batch: tuple | None = None
+    nlp_pending: dict | None = None
+    nlp_applied: dict = field(default_factory=dict)
+
     @classmethod
     def from_record(cls, row):
         private = row.get("private", {})
@@ -125,7 +130,11 @@ class Editor:
             if (self.values.get(key), self.statuses.get(key), self.representations.get(key)) != (
                 values.get(key), statuses.get(key), representations.get(key)
             ):
-                provenance[key] = {"source": "manual", "recorded_at": datetime.now(UTC).isoformat()}
+                reviewed = self.nlp_applied.get(key)
+                if reviewed:
+                    provenance[key] = reviewed[2]
+                else:
+                    provenance[key] = {"source": "manual", "recorded_at": datetime.now(UTC).isoformat()}
         return CaseDraft(values, statuses, provenance, representations, private, self.case_id, self.patient_id,
                          "validated" if finalizing else "draft")
 
@@ -202,7 +211,16 @@ def _representation(editor, key, value):
                               f"basis:{key}", basis or "", help=f"Unidad comparable: {_TIME_UNITS[key]}.").strip() or None
     if value is None or (not unit and key != "edad"):
         return None
-    rep = OriginalRepresentation(value, unit or "", original.provenance if original else "captura_manual", basis)
+    reviewed = editor.nlp_applied.get(key)
+    reviewed_rep = reviewed[1] if reviewed else None
+    if reviewed_rep and (value, unit) == (reviewed_rep.original_value, reviewed_rep.original_unit):
+        rep = reviewed_rep
+    else:
+        provenance = original.provenance if original else "captura_manual"
+        if original and provenance in {"nlp_text", "nlp_voice"} and (value, unit) != (
+                original.original_value, original.original_unit):
+            provenance = "captura_manual"
+        rep = OriginalRepresentation(value, unit or "", provenance, basis)
     try:
         canonical = canonical_representation(key, rep)
     except ContractError:
@@ -403,7 +421,12 @@ def render_capture(storage, vocabularies):
     else:
         st.caption("Ficha nueva · pendiente de guardar")
 
+    prepare_controls(editor)
     values, statuses, representations, private = render_fields(editor, vocabularies)
+    for key, (value, rep, _) in list(editor.nlp_applied.items()):
+        if (values.get(key), representations.get(key), statuses.get(key)) != (value, rep, "observed"):
+            del editor.nlp_applied[key]
+    render_assistant(editor, storage, values, statuses, representations, field_label)
     total = len(RAW_FIELDS)
     observed = sum(statuses.get(item["field_id"]) == "observed" for item in RAW_FIELDS)
     counts = [f"{label}: {sum(statuses.get(item['field_id'], 'not_recorded') == key for item in RAW_FIELDS)}"

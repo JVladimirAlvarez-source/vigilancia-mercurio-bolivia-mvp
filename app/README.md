@@ -69,4 +69,21 @@ SHAP muestra las contribuciones del modelo independiente para la clase positiva,
 
 Los archivos consultan una versión local explícita. La exportación experimental comprueba también la pertenencia de la evaluación. JSON conserva tipos y nulos; CSV representa nulos como celdas vacías y neutraliza prefijos de fórmulas en celdas de texto. Se excluyen IDs, fechas, geografía, edad exacta, texto libre, dosajes individuales, evidencia NLP, targets y latentes. La selección reduce la capacidad de enlace, pero incluso los indicadores permitidos pueden identificar un registro por cruce y tamaño reducido del grupo. El flujo está limitado a datos ficticios y descarga local.
 
-La exportación territorial agregada queda diferida al contrato ejecutable territorial. T04 y la revisión humana de propuestas NLP siguen pendientes. Las descargas locales no forman parte de un flujo de notificación institucional.
+La exportación territorial agregada queda diferida al contrato ejecutable territorial. Las descargas locales no forman parte de un flujo de notificación institucional.
+
+
+## Asistente de texto local (T04 y T06-B)
+
+En **Captura y registros**, escriba una nota ficticia y pulse **Extraer propuestas**. Revise cada fragmento y seleccione **Aceptar**, **Rechazar** o **Corregir** según corresponda. **Aplicar revisión al formulario** deja los valores en la edición. Revise la ficha y guárdela explícitamente para crear una versión SQLite. Si el asistente falla, continúe con los controles manuales.
+
+En Linux x86_64 con Python 3.12.14 se verificó spaCy 3.8.18 junto con Streamlit 1.67.0 y las ocho versiones del manifiesto v2. Dependencias NLP resueltas: Thinc 8.3.14, Blis 1.3.4, srsly 2.5.6 y Pydantic 2.14.4. Para reproducir la preparación en un entorno aislado con el backend ya verificado:
+
+```bash
+mkdir -p data/local/qa
+python -m pip freeze > data/local/qa/backend-constraints.txt
+python -m pip install -c data/local/qa/backend-constraints.txt 'spacy==3.8.18'
+python -m pip check
+T04_METRICS_PATH=data/local/qa/t04-nlp-metrics.json python -m pytest -q tests/test_nlp.py tests/test_nlp_integration.py
+```
+
+`spacy.blank("es")` no descarga modelos en ejecución. La instalación desde wheels locales y la prueba con desconexión física requieren la etapa T08. [Contrato de propuestas y alcance de reglas](../docs/NLP_SPEC.md)

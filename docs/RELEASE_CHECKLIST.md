@@ -5,9 +5,9 @@ Fecha: pendiente. Commit base/final: pendiente. SO/arquitectura/Python: pendient
 | Gate | Evidencia exigida | Estado | Ruta/observación |
 |---|---|---|---|
 | G0 | carga real, hashes, baseline y cohorte keyed verificada | NOT_RUN | — |
-| G1 | contrato estructural y circuito de captura, evaluación y exportación | PASS en circuito manual | Pruebas estructurales, AppTest y exportación local T06. La aceptación funcional integral sigue pendiente de la revisión NLP. |
-| G2 | captura manual, NLP, SQLite, recuperación, exportación segura | DEFERRED | Captura manual y exportación local probadas. Falta T04 y su integración T06-B. |
-| G3 | M1/SHAP/M3A/M3B reales, paridad y no fuga | PASS técnico | Evaluación versionada y pruebas I01–I07 sobre datos ficticios. Prueba física offline pendiente en G5. |
+| G1 | contrato estructural y circuito de captura, evaluación y exportación | PASS funcional | Contrato, AppTest, evaluación y exportación T06. Flujo NLP con revisión efectiva en navegador local. |
+| G2 | captura manual, NLP, SQLite, recuperación, exportación segura | PASS técnico | Revisión individual, reemplazo explícito, aplicación temporal, guardado SQLite y recuperación. Prueba real en navegador y AppTest con privacidad y conflictos. |
+| G3 | M1/SHAP/M3A/M3B reales, paridad y no fuga | PASS técnico | Evaluación versionada y pruebas I01–I07 sobre datos ficticios. Regresión T04/T06-B sobre los modelos reales y SHA-256 del manifiesto. Prueba física offline pendiente en G5. |
 | G4 voz | Vosk real offline, transcripción editable, fallback | NOT_RUN | — |
 | G4 territorio | DBSCAN y rutas verificadas, demanda no asignada | NOT_RUN | — |
 | G5 | regresión, instalación limpia, prueba física, privacidad y backup | NOT_RUN | — |
