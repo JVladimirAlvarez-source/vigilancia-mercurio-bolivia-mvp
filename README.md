@@ -4,7 +4,7 @@
 
 Aplicación local para registrar y versionar fichas epidemiológicas, revisar información sobre exposición a mercurio, explorar alertas y planificar visitas de brigadas. La distribución verificada opera sin acceso a Internet después de la instalación y mantiene los datos en el equipo que la ejecuta.
 
-El prototipo está destinado a demostraciones con **datos sinteeticos**. La Guía Técnica N.º 537 del Ministerio de Salud y Deportes de Bolivia orienta el motor de reglas implementado. La equivalencia ítem por ítem con la ficha oficial, la certificación normativa, la eficacia diagnóstica y el uso asistencial quedan fuera de la verificación actual. [Reglas implementadas](config/normative_rules.json) · [Contrato de captura](docs/DATA_CONTRACT.md) · [Limitaciones](LIMITATIONS.md)
+El prototipo está destinado a demostraciones con **datos sintéticos**. La Guía Técnica N.º 537 del Ministerio de Salud y Deportes de Bolivia orienta el motor de reglas implementado. La equivalencia ítem por ítem con la ficha oficial, la certificación normativa, la eficacia diagnóstica y el uso asistencial quedan fuera de la verificación actual. [Reglas implementadas](config/normative_rules.json) · [Contrato de captura](docs/DATA_CONTRACT.md) · [Limitaciones](LIMITATIONS.md)
 
 ## Arquitectura y flujo de datos
 
