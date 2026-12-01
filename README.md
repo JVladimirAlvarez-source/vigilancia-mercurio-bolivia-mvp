@@ -32,7 +32,7 @@ flowchart LR
 | Territorio | DBSCAN agrupa puntos comunitarios. OR-Tools estima una asignación de visitas según capacidad y restricciones. Las distancias son geodésicas y se conserva la demanda sin asignar. |
 | Exportación | CSV y JSON con lista positiva de campos, separación de datos privados, protección CSV contra fórmulas y supresión de conteos territoriales pequeños. |
 
-La captura operativa verificada se realiza en Streamlit. La sincronización o importación desde KoboToolbox queda fuera del flujo implementado en esta versión. Los cinco modelos de M1 usan una instantánea prelaboratorio que excluye las mediciones de laboratorio, los identificadores privados, los desenlaces y las variables latentes. El panel de laboratorio tiene una selección y trazabilidad propias. [Arquitectura](docs/ARCHITECTURE.md) · [Contrato de datos](docs/DATA_CONTRACT.md) · [NLP y voz](docs/NLP_SPEC.md) · [Vigilancia territorial](docs/TERRITORIAL_SPEC.md) · [Backend científico](src/README.md)
+La captura operativa verificada se realiza en Streamlit. La sincronización o importación desde KoboToolbox queda fuera del flujo implementado en esta versión. Los cinco modelos de M1 usan una instantánea prelaboratorio que excluye las mediciones de laboratorio, los identificadores privados, los desenlaces y las variables latentes. El panel de laboratorio tiene una selección y trazabilidad propias. [Arquitectura](docs/ARCHITECTURE.md) · [Contrato de datos](docs/DATA_CONTRACT.md) · [NLP y voz](docs/NLP_SPEC.md) · [Vigilancia territorial](docs/TERRITORIAL_SPEC.md) · [Backend científico](src/README.md) · [Ingeniería de características y diseño de modelos](docs/ingenieria_caracteristicas.md)
 
 ## Estructura del repositorio
 
