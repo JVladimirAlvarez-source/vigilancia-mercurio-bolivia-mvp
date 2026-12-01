@@ -55,9 +55,10 @@ def click(screen, label):
     return screen
 
 
-def manual_screen(compatible=None):
-    screen = AppTest.from_file(str(APP_FILE)).run(timeout=45)
+def manual_screen(tmp_path, compatible=None):
+    screen = AppTest.from_function(demo_app, args=(str(app.DATA), str(tmp_path / "capture.db"))).run(timeout=45)
     assert not screen.exception
+    screen.radio(key="workspace_view").set_value(app.CLINICAL_VIEW).run(timeout=45)
     screen.radio(key="input_mode").set_value(app.MANUAL).run(timeout=45)
     screen.selectbox(key="triage:manual:antecedente_exposicion_hg").set_value(1)
     if compatible is not None:
@@ -66,8 +67,8 @@ def manual_screen(compatible=None):
 
 
 @pytest.mark.parametrize(("compatible", "expected"), [(None, "Sospechoso"), (1, "Probable")])
-def test_triage_normative_states(compatible, expected):
-    screen = manual_screen(compatible)
+def test_triage_normative_states(compatible, expected, tmp_path):
+    screen = manual_screen(tmp_path, compatible)
     assert len(screen.tabs) == 3
     result = screen.session_state["triage_result"]["result"]
     assert result["normativo"]["caso"]["clasificacion"] == expected
@@ -76,8 +77,8 @@ def test_triage_normative_states(compatible, expected):
     assert any(element.value == "Integridad SHA-256 verificada" for element in screen.success)
 
 
-def test_manual_confirmation_requires_validated_dosages_in_correct_units():
-    screen = manual_screen(1)
+def test_manual_confirmation_requires_validated_dosages_in_correct_units(tmp_path):
+    screen = manual_screen(tmp_path, 1)
     prefix = "lab:active:triage:manual"
     blood = "lab_hg_sangre_ug_l"
     urine = "lab_hg_orina_ug_g"
@@ -94,24 +95,25 @@ def test_manual_confirmation_requires_validated_dosages_in_correct_units():
     assert screen.session_state["lab_result"]["result"]["normativo"]["caso"]["clasificacion"] == "Confirmado"
 
 
-def test_patient_without_laboratory_omits_m3b():
-    screen = manual_screen(1)
+def test_patient_without_laboratory_omits_m3b(tmp_path):
+    screen = manual_screen(tmp_path, 1)
     click(screen, "Evaluar laboratorio")
     saved = screen.session_state["lab_result"]
     assert set(saved["record"]).isdisjoint(app.LAB)
     assert saved["result"]["m3b"] == {"elegible": False, "alerta_revision": None, "puntaje": None}
 
 
-def demo_app(directory):
+def demo_app(directory, database):
     from pathlib import Path
 
     from app.app import main
 
-    main(Path(directory))
+    main(Path(directory), Path(database))
 
 
-def test_demonstration_discordance_uses_test_row_and_displays_alert(data_dir):
-    screen = AppTest.from_function(demo_app, args=(str(data_dir),)).run(timeout=45)
+def test_demonstration_discordance_uses_test_row_and_displays_alert(data_dir, tmp_path):
+    screen = AppTest.from_function(demo_app, args=(str(data_dir), str(tmp_path / "capture.db"))).run(timeout=45)
+    screen.radio(key="workspace_view").set_value(app.CLINICAL_VIEW).run(timeout=45)
     selector = screen.selectbox(key="demo_case")
     assert len(selector.options) == 4
     example = "Perfil asintomático con discordancia preanalítica"

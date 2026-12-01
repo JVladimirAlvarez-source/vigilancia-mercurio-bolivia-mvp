@@ -1,0 +1,21 @@
+{
+  "places": [
+    {"id": "FIC-A", "latitude": -15.00, "longitude": -65.00, "count": 4},
+    {"id": "FIC-B", "latitude": -15.02, "longitude": -65.02, "count": 3},
+    {"id": "FIC-C", "latitude": -15.35, "longitude": -65.50, "count": 3},
+    {"id": "FIC-D", "latitude": -15.37, "longitude": -65.52, "count": 2},
+    {"id": "FIC-E", "latitude": -16.10, "longitude": -66.05, "count": 6},
+    {"id": "FIC-SIN-PUNTO", "latitude": null, "longitude": null, "count": 2}
+  ],
+  "depot": {"latitude": -15.04, "longitude": -65.08},
+  "fleet": [
+    {"vehicle_id": "Brigada A", "capacity_patients": 5, "max_distance_km": 220, "shift_minutes": 360, "speed_kmh": 40},
+    {"vehicle_id": "Brigada B", "capacity_patients": 4, "max_distance_km": 180, "shift_minutes": 360, "speed_kmh": 40}
+  ],
+  "service": {"service_minutes_per_patient": 12, "time_limit_seconds": 3},
+  "supplies": {
+    "Fichas impresas": {"unit": "unidad", "coefficient": 1, "source": "escenario_ficticio"},
+    "Sobres de archivo": {"unit": "unidad", "coefficient": 0.5, "source": "escenario_ficticio"}
+  },
+  "reserve": 0.1
+}

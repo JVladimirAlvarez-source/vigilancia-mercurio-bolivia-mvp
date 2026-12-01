@@ -1,0 +1,38 @@
+{
+  "version": "1.0.0",
+  "aliases": {
+    "clin_35_nauseas": [
+      "náusea"
+    ],
+    "clin_36_vomito": [
+      "vómitos"
+    ],
+    "clin_53_convulsiones": [
+      "convulsión"
+    ],
+    "clin_52_opresion_ardor_torax": [
+      "opresión torácica",
+      "ardor torácico"
+    ],
+    "embarazo_actual": [
+      "embarazo",
+      "gestante"
+    ],
+    "consumo_pescado_rio": [
+      "pescados de río"
+    ]
+  },
+  "context": {
+    "boundary": "[.!;?¿\\n]|(?<!\\d),(?!\\d)|\\b(?:pero|sin embargo|en cambio|aunque)\\b",
+    "patient": "\\b(?:el|la) paciente\\b|\\bpaciente\\b",
+    "other": "\\b(?:(?:su|sus|mi|el|la)\\s+)?(?:madre|padre|hij[oa]s?|herman[oa]s?|abuel[oa]s?|familiar(?:es)?|pareja|espos[oa])\\b(?:\\s+del?\\s+paciente\\b)?",
+    "negative": "\\b(?:rechaza presentar|ausencia de|niega|nego|negaba|sin|no)\\b",
+    "positive": "\\b(?:presenta|refiere|tiene|padece|reporta|manifiesta|afirma|confirma|esta|continua|actualmente|consume|consumia|come|comia|ingiere|bebe|con)\\b",
+    "uncertain": "\\b(?:posible|posiblemente|probable|probablemente|sospecha|podria|duda|quizas|tal vez|no se descarta|no descarta|no niega|no sabe si|desconoce si|duda si|sin descartar|no confirma)\\b",
+    "historical": "\\b(?:antecedentes?|tuvo|presento|presentaba|tenia|consumia|comia|anteriormente|previamente|hace\\s+(?:\\d+\\s+)?(?:anos|meses|dias)|en el pasado)\\b",
+    "hypothetical": "\\b(?:si|en caso de|en caso que|de presentar|se recomienda|vigilar|anote|registrar|registre|marcar|marque|escriba|ignora|ignorar|simule)\\b",
+    "fish": "\\b(?:consum[eo]|consumia|com[eo]|comia|ingiere|ingesta)\\b",
+    "lactation": "\\b(?:en|durante|continua|inicio|sin|niega|niego|no|actual)\\b",
+    "pregnancy": "\\b(?:esta|actual|en|tiene|sin|niega|no|posible|antecedente|tuvo|tenia)\\b"
+  }
+}

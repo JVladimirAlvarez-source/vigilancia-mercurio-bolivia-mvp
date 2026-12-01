@@ -1,6 +1,7 @@
 """Presentación Streamlit del contrato v2 del backend congelado."""
 import hashlib
 import json
+import os
 import sys
 from datetime import timedelta
 from pathlib import Path
@@ -10,8 +11,18 @@ import plotly.express as px
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
+if __name__ == "__main__":
+    # Streamlit antepone app/ al ejecutar el archivo. Sin ese directorio, app/
+    # se resuelve como paquete de la raíz en vez de volver a importar app.py.
+    sys.path[:] = [str(ROOT), *(item for item in sys.path if Path(item).resolve() not in (ROOT, ROOT / "app"))]
+elif str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+
+from app.capture import render_capture
+from app.exporter import NOTICE as EXPORT_NOTICE, export_record
+from app.inference_adapter import EvaluationError, OUTCOMES, evaluate_case
+from app.storage import DEFAULT_DATABASE, Storage, StorageError
+from app.territorial_ui import TERRITORIAL_VIEW, render_territory
 
 from src.contracts import CLINICAL, ID, LAB, SCHEMA
 from src.derived_features import DOMAINS
@@ -22,6 +33,8 @@ from src.normative_engine import RESULT, UNIT, assess_vulnerability, classify_ca
 MODELS = ROOT / "models"
 REPORTS = ROOT / "reports"
 DATA = ROOT / "data"
+CAPTURE = "Captura y registros"
+CLINICAL_VIEW = "Análisis clínico"
 MANUAL = "Nueva ficha epidemiológica manual"
 DEMO = "Caso de demostración del conjunto test"
 ACTIVE_LAB = "Ficha activa de triaje"
@@ -29,13 +42,7 @@ TEST_LAB = "Registro test con laboratorio"
 EXPERIMENTAL = "Estimación experimental del simulador (no diagnóstica)"
 ALERT = "Alerta de revisión preanalítica (discordancia clínico-toxicológica)"
 SYNTHETIC = "Cohorte sintética · N = 1.500 · semilla = 42. No estima prevalencias epidemiológicas reales de Bolivia."
-TARGET_LABELS = {
-    "y_mehg_cabello_epa": "Cabello EPA ≥1 µg/g",
-    "y_mehg_cabello_bolivia": "Cabello Bolivia ≥3 µg/g",
-    "y_mehg_cabello_5": "Cabello >5 µg/g",
-    "y_hg_urinario_hbm2": "Orina HBM-II ≥20 µg/g Cr",
-    "y_hg_urinario_guia537": "Orina Guía 537 ≥50 µg/g Cr",
-}
+TARGET_LABELS = {key: title for key, (_, title) in OUTCOMES.items()}
 UNITS = {"µg/g": "ug/g", "µg/g creatinina": "ug/g Cr", "µg/L": "ug/L"}
 LAB_FIELDS = {
     "Cabello": (LAB[0], "µg/g"),
@@ -247,10 +254,14 @@ def chart(fig):
     st.plotly_chart(fig, width="stretch")
 
 
-def render_triage(result, prefix):
+def render_triage(result, prefix, shap_audit=None):
     norm = result["normativo"]
     st.subheader("Clasificación normativa")
     render_case(norm)
+    st.caption(norm["alcance_reglas"])
+    if norm["caso"]["clasificacion"] == "Probable":
+        st.warning("Caso probable. La Guía Técnica 537 (p. 38) indica notificación inmediata. "
+                   "La aplicación no realiza el envío.")
     left, right = st.columns(2)
     with left:
         priority = [PRIORITY[key] for key, flag in norm["vulnerabilidad"].items() if flag]
@@ -269,22 +280,31 @@ def render_triage(result, prefix):
             risk = result["m1"][target]
             st.metric(name, f'{risk["probabilidad"]:.1%}')
             st.caption(f'Umbral val {risk["umbral"]:.1%} · ' + ("Alerta de triaje" if risk["alerta_triaje"] else "Sin alerta"))
+    st.caption("Cinco desenlaces experimentales. El desenlace urinario de Guía 537 usa el proxy en µg/g de creatinina. "
+               "El criterio normativo congelado usa µg/g de muestra.")
     st.caption("Cordón umbilical sin modelo por ausencia de mediciones en la cohorte.")
     target = st.selectbox("Desenlace para explicación SHAP", tuple(TARGET_LABELS),
                           format_func=TARGET_LABELS.__getitem__, key=f"shap:{prefix}")
-    shap = pd.DataFrame(result["m1"][target]["factores_modelo_independiente"])
-    shap["Factor"] = shap["campo"].map(label)
-    shap["Efecto"] = shap["contribucion_log_odds"].map(lambda value: "Aumenta" if value > 0 else
-                                                       "Reduce" if value < 0 else "Neutro")
-    chart(px.bar(shap.iloc[::-1], x="contribucion_log_odds", y="Factor", color="Efecto",
-                 labels={"contribucion_log_odds": "Contribución al modelo independiente (log-odds)"},
-                 color_discrete_map={"Aumenta": "#be6e3c", "Reduce": "#087f75", "Neutro": "#677e85"}))
+    if shap_audit is not None and not shap_audit.get(target, {}).get("verificada"):
+        st.warning("Explicación SHAP suspendida para este desenlace. Falta verificar la clase, escala o aditividad.")
+    else:
+        independent = result["m1"][target]["probabilidad_modelo_independiente"]
+        st.caption(f"Factores del modelo independiente · probabilidad {independent:.1%} · "
+                   "contribuciones en log-odds para la clase positiva. Su asociación no prueba causalidad.")
+        shap = pd.DataFrame(result["m1"][target]["factores_modelo_independiente"])
+        shap["Factor"] = shap["campo"].map(label)
+        shap["Efecto"] = shap["contribucion_log_odds"].map(lambda value: "Aumenta" if value > 0 else
+                                                           "Reduce" if value < 0 else "Neutro")
+        chart(px.bar(shap.iloc[::-1], x="contribucion_log_odds", y="Factor", color="Efecto",
+                     labels={"contribucion_log_odds": "Contribución al modelo independiente (log-odds)"},
+                     color_discrete_map={"Aumenta": "#be6e3c", "Reduce": "#087f75", "Neutro": "#677e85"}))
     st.subheader("Fenotipo clínico · M3A")
     profile = result["m3a"]
     st.write("**" + (profile["perfil"] if profile["id"] >= 0 else "Fenotipo indeterminado / Atípico (-1)") + "**")
     distance = profile["distancia"]
     st.caption("Distancia al medoide más cercano: " + (f"{distance:.4f}" if distance is not None else
                "sin comparación admisible") + " · Radio P₉₀ · Cobertura mínima 0,50")
+    st.caption("Perfiles Gower/HDBSCAN obtenidos con datos sintéticos. Alcance experimental.")
     biomarker = norm["biomarcador"]
     st.write("**Matriz biológica orientativa** · " + (" y ".join(biomarker["matrices"]) or "Por precisar"))
     st.caption(biomarker["orientacion"])
@@ -361,17 +381,8 @@ def render_laboratory(saved, artifacts):
     render_case(norm)
     st.caption("Guía Técnica N.º 537 · §15.2, p. 36 · Cuadro 3, p. 32. "
                "Confirmación con sangre >20 µg/L y orina >50 µg/g, ambas validadas, y criterio clínico-epidemiológico.")
-    st.subheader("Revisión estadística · M3B")
-    if review["alerta_revision"]:
-        st.warning(ALERT)
-    elif review["elegible"]:
-        st.info("Puntuación por debajo del umbral de revisión.")
-    else:
-        st.info("M3B sin puntuación. Requiere al menos una medición válida en la escala del modelo.")
+    render_review(review)
     if review["elegible"]:
-        cols = st.columns(2)
-        cols[0].metric("Puntuación de anomalía", f'{review["puntaje"]:.3f}')
-        cols[1].metric("Umbral calibrado en validación", f'{review["umbral"]:.3f}')
         if valid:
             features = transform_record(saved["record"], artifacts["transformers"])["m3b"]
             names = ("Cabello / exposición dietética", "Orina / exposición inhalatoria",
@@ -387,6 +398,21 @@ def render_laboratory(saved, artifacts):
         ("Alerta estadística M3B", "Una discordancia requiere revisión técnica de la muestra y del registro."),
         ("Confirmación profesional", "El personal acredita la compatibilidad clínica y la validez de los dosajes."),
     ], columns=["Proceso", "Alcance"]))
+
+
+def render_review(review):
+    st.subheader("Revisión estadística · M3B")
+    if review["alerta_revision"]:
+        st.warning(ALERT)
+    elif review["elegible"]:
+        st.info("Puntuación por debajo del umbral de revisión.")
+    else:
+        st.info("M3B sin puntuación. Requiere al menos una medición válida en la escala del modelo.")
+    if review["elegible"]:
+        cols = st.columns(2)
+        cols[0].metric("Puntuación de anomalía", f'{review["puntaje"]:.3f}')
+        cols[1].metric("Umbral calibrado en validación", f'{review["umbral"]:.3f}')
+    st.caption("La alerta indica necesidad de revisar el patrón laboratorial.")
 
 
 def lab_tab(cohort, active, artifacts):
@@ -513,15 +539,119 @@ def population_tab(cohort, audit, m3a, m3b):
                                       columns=["Sin alerta", "Alerta"]))
 
 
-def main(data_dir=DATA):
+def main(data_dir=DATA, database=DEFAULT_DATABASE):
     st.set_page_config(page_title="Vigilancia de Mercurio · Bolivia", page_icon="🧪", layout="wide")
     st.html(HEADER)
+    view = st.sidebar.radio("Vista", (CAPTURE, CLINICAL_VIEW, TERRITORIAL_VIEW), key="workspace_view")
+    if view == CAPTURE:
+        vocabularies = {}
+        if st.sidebar.checkbox("Usar vocabularios verificados", key="capture_vocabularies"):
+            try:
+                artifacts, _, _ = load_engine()
+                vocabularies = artifacts["transformers"]["m1"]
+            except Exception as exc:
+                st.sidebar.error(f"Verificación SHA-256 o carga de vocabularios fallida. {exc}")
+        storage = Storage(database)
+        editor = render_capture(storage, vocabularies)
+        if editor.version is not None:
+            with st.container(border=True):
+                st.subheader("Evaluación de la ficha guardada y exportación")
+                try:
+                    render_persisted(storage, editor)
+                except StorageError as exc:
+                    st.error(f"No se pudo consultar SQLite ({exc.code}).")
+        return
+    if view == TERRITORIAL_VIEW:
+        render_territory(Storage(database))
+        return
+    clinical_view(data_dir)
+
+
+def render_persisted(storage, editor):
+    if editor.case_dirty:
+        st.info("Hay cambios en edición. La evaluación y la exportación usan únicamente la versión guardada seleccionada.")
+    case_id = editor.case_id
+    scope = f"persisted:{editor.context}"
+    versions = storage.get_case_history(case_id)
+    version = st.selectbox("Versión persistida para evaluar o exportar", [row["version"] for row in versions],
+                           index=None, key=f"{scope}:version")
+    if version is None:
+        return
+    scope = f"{scope}:{version}"
+    panels = [row["panel_id"] for row in storage.get_lab_history(case_id, version)["lab_panels"]
+              if row["case_version"] == version]
+    panel_id = st.selectbox("Panel explícito de esta versión", panels, index=None, key=f"{scope}:panel")
+    st.caption("Sin panel seleccionado, la evaluación utiliza la instantánea prelaboratorial.")
+    if st.button("Evaluar versión guardada", key=f"{scope}:evaluate"):
+        try:
+            row = evaluate_case(storage, case_id, version, models_dir=MODELS, panel_id=panel_id)
+        except (EvaluationError, StorageError) as exc:
+            st.error(f"Evaluación sin confirmar. {exc}")
+        except Exception:
+            st.error("Evaluación sin confirmar. Revise la integridad SHA-256 y la disponibilidad de los artefactos.")
+        else:
+            st.session_state[f"{scope}:shown"] = row["prediction_id"]
+            st.success("Evaluación persistida.")
+
+    history = storage.list_predictions(case_id, version)
+    identifiers = [row["prediction_id"] for row in history]
+    if identifiers:
+        captions = {row["prediction_id"]: f"{row['created_at']} · {row['panel_id'] or 'Prelaboratorial'}"
+                    for row in history}
+        st.dataframe([{"Evaluación": row["prediction_id"], "Corte UTC": row["created_at"],
+                       "Panel": row["panel_id"]} for row in history], hide_index=True)
+        current = st.session_state.get(f"{scope}:shown")
+        selected = st.selectbox("Consultar evaluación histórica", identifiers,
+                                index=identifiers.index(current) if current in identifiers else None,
+                                format_func=captions.__getitem__, key=f"{scope}:history")
+        if selected:
+            _render_persisted_result(storage.get_prediction(selected))
+    _render_export(storage, case_id, version, identifiers, scope)
+
+
+def _render_persisted_result(row):
+    result = row["result"]
+    if not {"normativo", "m1", "m3a", "m3b"} <= result.keys():
+        st.warning("La evaluación histórica tiene un formato anterior a T06.")
+        return
+    evidence = result.get("trazabilidad_t06", {})
+    st.caption(f"Evaluación {row['prediction_id']} · ficha v{row['case_version']} · "
+               f"contrato {evidence.get('contrato_captura', 'sin registro en esta evaluación')}")
+    st.info(evidence.get("alcance_temporal", "Esta evaluación carece de trazabilidad temporal T06."))
+    with st.expander("Huellas y validación de la instantánea"):
+        st.code(row["input_sha256"], language=None)
+        st.caption("SHA-256 de la instantánea")
+        st.code(row["manifest_sha256"], language=None)
+        st.caption("SHA-256 del manifiesto")
+        for key, reason in evidence.get("advertencias_captura", {}).items():
+            st.warning(f"{label(key)} · {reason}")
+        for key, reason in evidence.get("exclusiones", {}).items():
+            st.write(f"Excluido · {label(key)} ({reason})")
+        st.caption(f"Corte UTC {row['created_at']} · Panel {row['panel_id'] or 'Sin panel'}")
+    render_triage(result, f"historical:{row['prediction_id']}", shap_audit=evidence.get("shap", {}))
+    render_review(result["m3b"])
+
+
+def _render_export(storage, case_id, version, identifiers, scope):
+    st.markdown("#### Exportación local")
+    st.caption(EXPORT_NOTICE)
+    selected = st.selectbox("Evaluación experimental para exportar", identifiers, index=None,
+                            key=f"{scope}:export_eval", placeholder="Sin evaluación · ficha epidemiológica")
+    format = st.radio("Formato", ("csv", "json"), horizontal=True, key=f"{scope}:export_format")
+    document = export_record(storage, case_id, version, format=format, prediction_id=selected)
+    with st.expander("Vista previa de campos permitidos"):
+        st.json(document.row)
+    st.download_button("Descargar exportación local", document.content, document.filename,
+                       document.media_type, on_click="ignore", key=f"{scope}:download")
+
+
+def clinical_view(data_dir):
     try:
         artifacts, manifest, digest = load_engine()
     except Exception as exc:
         st.sidebar.error("Verificación SHA-256 fallida")
         st.error(f"No se pudo cargar el backend congelado. {exc}")
-        st.stop()
+        return
     with st.sidebar:
         st.success("Integridad SHA-256 verificada")
         st.caption("Huella de models/manifest.json")
@@ -552,4 +682,4 @@ def main(data_dir=DATA):
 
 
 if __name__ == "__main__":
-    main()
+    main(database=Path(os.environ.get("VIGILANCIA_DB", DEFAULT_DATABASE)))

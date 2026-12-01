@@ -1,0 +1,5 @@
+# Complementos del backend congelado. El modelo Vosk se prepara como recurso local.
+spacy==3.8.18
+vosk==0.3.45
+ortools==9.15.6755
+protobuf==6.33.6
