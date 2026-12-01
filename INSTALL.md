@@ -1,17 +1,16 @@
 # Instalación de la distribución offline
 
-Plataforma de referencia probada: Debian 13 x86_64, glibc 2.41, CPython 3.12.14 con `venv` y `ensurepip`, y SQLite 3.37 o posterior. Use el mismo Python para instalar y lanzar. La prueba de referencia contó con 3 CPU visibles y aproximadamente 9,7 GiB de RAM. Son recursos observados, sin estimación de mínimo. El paquete requiere espacio para extraer el archivo y crear el entorno virtual. Windows nativo, macOS y ARM requieren una distribución propia y pruebas en destino.
+La corrección de compatibilidad se verificó en Ubuntu 24.04 x86_64 con CPython 3.12.3 y glibc 2.39. La distribución original se verificó en Debian 13 x86_64 con CPython 3.12.14 y glibc 2.41. El instalador corregido admite CPython desde 3.12.3 dentro de la serie 3.12, glibc desde 2.39 y SQLite desde 3.37. Requiere `venv`, `ensurepip` y `libgomp.so.1`. Use el mismo Python para instalar y lanzar. El paquete requiere espacio para extraer el archivo y crear el entorno virtual. En Windows, use Ubuntu 24.04 en WSL2 y compruebe el arranque en el equipo de destino.
 
-Coloque el TAR.GZ y su archivo `.sha256` en el mismo directorio. Compruebe la huella publicada por el canal de entrega antes de ejecutar código. El checksum detecta alteraciones y no es una firma digital.
+En Windows, compruebe que su distribución figure con versión **2** en `wsl.exe --list --verbose`. Abra PowerShell de 64 bits. Guarde el paquete original en Descargas o reciba las cuatro partes de la modalidad conectada por el canal privado de distribución. Desde la raíz del repositorio:
 
-```bash
-sha256sum -c vigilancia-mercurio-bolivia-offline-0.2.0-linux-x86_64.tar.gz.sha256
-tar -xzf vigilancia-mercurio-bolivia-offline-0.2.0-linux-x86_64.tar.gz
-cd vigilancia-mercurio-bolivia-offline
-sha256sum -c SHA256SUMS
-python3.12 scripts/setup_offline.py
-python3.12 scripts/start_offline.py --port 8501
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\descargar_prototipo.ps1 -Distribucion 'Ubuntu-24.04' -Conectado
 ```
+
+Use el nombre exacto mostrado por WSL. Si el TAR.GZ original está entero en Descargas, el script lo reutiliza, aplica el correctivo en una extracción nueva e instala desde sus wheels locales. Si solo dispone de las cuatro partes, `-Conectado` recupera las wheels oficiales de PyPI durante la preparación inicial y las verifica. El script recoge las descargas del navegador conforme llegan. Use `-CarpetaDescargas` si el navegador guarda en otra carpeta. El parámetro opcional `-PaginaDescarga` acepta la URL HTTPS privada entregada al usuario. El archivo original y las instalaciones previas se conservan.
+
+Para una instalación nativa en Ubuntu, aplique el correctivo sobre una extracción nueva del TAR.GZ original. El procedimiento completo verifica el paquete base, el correctivo y el inventario corregido antes de ejecutar `scripts/setup_offline.py`. La misma guía documenta la instalación de `python3.12-venv` y `libgomp1` con la glibc del sistema fijada a su versión instalada. [Procedimiento y evidencia de Ubuntu](docs/UBUNTU_24_04.md)
 
 Abra **http://127.0.0.1:8501** en el mismo equipo. Ctrl+C cierra el servidor. El instalador usa exclusivamente las wheels verificadas, valida M1, NLP, Vosk y OR-Tools e inicializa `data/local/vigilancia.db`. `SHA256SUMS` contiene la huella del manifiesto. La huella externa del TAR.GZ cubre también la lista de checksums.
 

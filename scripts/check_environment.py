@@ -34,11 +34,17 @@ def integrity(path):
 
 def check_platform():
     actual = (platform.system(), platform.machine(), platform.python_implementation(),
-              platform.python_version(), sysconfig.get_config_var("SOABI"))
-    expected = ("Linux", "x86_64", "CPython", "3.12.14", "cpython-312-x86_64-linux-gnu")
+              sysconfig.get_config_var("SOABI"))
+    expected = ("Linux", "x86_64", "CPython", "cpython-312-x86_64-linux-gnu")
+    python_version = sys.version_info[:3]
     libc, version = platform.libc_ver()
-    if actual != expected or libc != "glibc" or tuple(map(int, version.split("."))) < (2, 41):
-        raise ValueError(f"Plataforma no verificada: {actual}, {libc} {version}. Consulte INSTALL.md.")
+    if (actual != expected or python_version[:2] != (3, 12) or python_version < (3, 12, 3)
+            or libc != "glibc" or tuple(map(int, version.split("."))) < (2, 39)):
+        raise ValueError(
+            f"Plataforma incompatible: {actual}, Python {platform.python_version()}, {libc} {version}. "
+            "Se requiere Linux x86_64, CPython 3.12.3 o posterior dentro de 3.12, "
+            "y glibc 2.39 o posterior. Consulte INSTALL.md."
+        )
     if sqlite3.sqlite_version_info < (3, 37, 0):
         raise ValueError("SQLite 3.37 o posterior es necesario.")
 
